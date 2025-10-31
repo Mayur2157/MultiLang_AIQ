@@ -1,0 +1,184 @@
+/* Custom styles for the multilingual PDF Q&A system */
+
+/* Ensure proper font rendering for Indic scripts */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", "Noto Sans Devanagari", "Noto Sans Telugu";
+}
+
+/* Improve rendering of Devanagari and Telugu scripts */
+.indic-text {
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+}
+
+/* Chat message styling */
+.message-content {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.6;
+}
+
+/* Sticky positioning for document info */
+@media (min-width: 992px) {
+    .sticky-top {
+        position: sticky !important;
+    }
+}
+
+/* Loading animation for upload */
+.upload-progress {
+    background: linear-gradient(90deg, var(--bs-primary) 25%, transparent 25%);
+    background-size: 40px 40px;
+    animation: upload-progress 1s linear infinite;
+}
+
+@keyframes upload-progress {
+    0% {
+        background-position: 0 0;
+    }
+    100% {
+        background-position: 40px 0;
+    }
+}
+
+/* Improve card hover effects */
+.card {
+    transition: box-shadow 0.15s ease-in-out;
+}
+
+.card:hover {
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+/* Question input focus styling */
+#questionInput:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+/* Chat history scrollbar styling */
+#chatHistory::-webkit-scrollbar {
+    width: 8px;
+}
+
+#chatHistory::-webkit-scrollbar-track {
+    background: var(--bs-gray-100);
+    border-radius: 4px;
+}
+
+#chatHistory::-webkit-scrollbar-thumb {
+    background: var(--bs-gray-400);
+    border-radius: 4px;
+}
+
+#chatHistory::-webkit-scrollbar-thumb:hover {
+    background: var(--bs-gray-500);
+}
+
+/* Language badge styling */
+.badge {
+    font-size: 0.75em;
+}
+
+/* File upload drag and drop styling */
+.form-control[type="file"] {
+    cursor: pointer;
+}
+
+.form-control[type="file"]:hover {
+    border-color: var(--bs-primary);
+}
+
+/* Better spacing for feature cards */
+.display-4 {
+    font-size: 2.5rem;
+}
+
+/* Responsive text sizing */
+@media (max-width: 768px) {
+    .display-1 {
+        font-size: 4rem;
+    }
+    
+    .display-4 {
+        font-size: 2rem;
+    }
+    
+    h1 {
+        font-size: 1.75rem;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+}
+
+/* Navigation brand styling */
+.navbar-brand {
+    font-weight: 600;
+}
+
+/* Footer styling */
+footer {
+    background: var(--bs-dark);
+    color: var(--bs-light);
+}
+
+/* Progress bar animation */
+.progress-bar-animated {
+    animation: progress-bar-stripes 1s linear infinite;
+}
+
+/* Custom button hover effects */
+.btn {
+    transition: all 0.15s ease-in-out;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+/* Alert styling improvements */
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+/* Card title improvements */
+.card-title {
+    font-weight: 600;
+}
+
+/* Better spacing for forms */
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* Improve readability of small text */
+.small, small {
+    line-height: 1.4;
+}
+
+/* Chat message timestamp styling */
+.text-muted {
+    opacity: 0.7;
+}
+
+/* Ensure proper text direction for RTL languages if needed */
+.rtl-text {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Loading spinner improvements */
+.spinner-border-sm {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* Better button disabled state */
+.btn:disabled {
+    opacity: 0.6;
+    transform: none;
+}

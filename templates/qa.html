@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Q&A - {{ document.filename }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Document Info Sidebar -->
+    <div class="col-lg-4 mb-4">
+        <div class="card sticky-top" style="top: 20px;">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-file-pdf me-2 text-danger"></i>Document Info
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2">{{ document.filename }}</h6>
+                
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <i class="fas fa-calendar me-1"></i>
+                        Uploaded: {{ document.upload_date.strftime('%Y-%m-%d %H:%M') }}
+                    </small>
+                </div>
+                
+                {% if document.language %}
+                    <div class="mb-3">
+                        <span class="badge bg-info">
+                            <i class="fas fa-language me-1"></i>
+                            {% if document.language == 'hi' %}Hindi (हिंदी)
+                            {% elif document.language == 'mr' %}Marathi (मराठी)
+                            {% elif document.language == 'te' %}Telugu (తెలుగు)
+                            {% else %}English
+                            {% endif %}
+                        </span>
+                    </div>
+                {% endif %}
+                
+                {% if document.summary %}
+                    <div class="mb-3">
+                        <h6><i class="fas fa-summary me-2"></i>Summary:</h6>
+                        <p class="small">{{ document.summary }}</p>
+                    </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('documents_web.web_index') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Library
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Q&A Interface -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">
+                    <i class="fas fa-comments me-2"></i>Ask Questions About This Document
+                </h4>
+            </div>
+            <div class="card-body">
+                <!-- Question Input Form -->
+                <form id="questionForm" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="questionInput" 
+                               placeholder="Ask a question in English, Hindi, Marathi, or Telugu..."
+                               required>
+                        <button type="submit" class="btn btn-primary" id="askBtn">
+                            <i class="fas fa-paper-plane me-1"></i>Ask
+                        </button>
+                    </div>
+                    <div class="form-text">
+                        <i class="fas fa-lightbulb me-1"></i>
+                        You can ask questions in any supported language. The system will detect your language and respond accordingly.
+                    </div>
+                </form>
+                
+                <!-- Chat History -->
+                <div id="chatHistory" class="border rounded p-3" style="height: 500px; overflow-y: auto;">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-question-circle display-4 mb-3"></i>
+                        <p>Start asking questions about your document!</p>
+                        <p class="small">The AI will search through the document content and provide accurate answers based on the information available.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sample Questions -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="card-title mb-0">
+                    <i class="fas fa-question-circle me-2"></i>Sample Questions You Can Ask
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>English:</h6>
+                        <ul class="small">
+                            <li>What is the main topic of this document?</li>
+                            <li>Can you summarize the key points?</li>
+                            <li>What are the important dates mentioned?</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>हिंदी:</h6>
+                        <ul class="small">
+                            <li>इस दस्तावेज़ का मुख्य विषय क्या है?</li>
+                            <li>मुख्य बिंदुओं का सारांश दें</li>
+                            <li>कौन सी महत्वपूर्ण तारीखें हैं?</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden document ID for JavaScript -->
+<input type="hidden" id="documentId" value="{{ document.id }}">
+{% endblock %}
+
+{% block scripts %}
+<script>
+const documentId = document.getElementById('documentId').value;
+const questionForm = document.getElementById('questionForm');
+const questionInput = document.getElementById('questionInput');
+const askBtn = document.getElementById('askBtn');
+const chatHistory = document.getElementById('chatHistory');
+
+// Clear the initial message when first question is asked
+let hasAskedQuestion = false;
+
+questionForm.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const question = questionInput.value.trim();
+    if (!question) return;
+    
+    // Clear initial message
+    if (!hasAskedQuestion) {
+        chatHistory.innerHTML = '';
+        hasAskedQuestion = true;
+    }
+    
+    // Add user question to chat
+    addMessageToChat(question, 'user');
+    
+    // Disable form while processing
+    askBtn.disabled = true;
+    askBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Thinking...';
+    questionInput.disabled = true;
+    
+    try {
+        const response = await fetch('/api/qa/ask', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                question: question,
+                doc_id: parseInt(documentId)
+            })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Add AI response to chat
+            addMessageToChat(data.answer, 'ai', data.question_language);
+        } else {
+            addMessageToChat(`Error: ${data.error}`, 'error');
+        }
+        
+    } catch (error) {
+        console.error('Error:', error);
+        addMessageToChat('Sorry, there was an error processing your question. Please try again.', 'error');
+    } finally {
+        // Re-enable form
+        askBtn.disabled = false;
+        askBtn.innerHTML = '<i class="fas fa-paper-plane me-1"></i>Ask';
+        questionInput.disabled = false;
+        questionInput.value = '';
+        questionInput.focus();
+    }
+});
+
+function addMessageToChat(message, type, language = null) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `mb-3 d-flex ${type === 'user' ? 'justify-content-end' : 'justify-content-start'}`;
+    
+    let icon, bgClass, textClass;
+    
+    switch(type) {
+        case 'user':
+            icon = 'fas fa-user';
+            bgClass = 'bg-primary';
+            textClass = 'text-white';
+            break;
+        case 'ai':
+            icon = 'fas fa-robot';
+            bgClass = 'bg-secondary';
+            textClass = 'text-white';
+            break;
+        case 'error':
+            icon = 'fas fa-exclamation-triangle';
+            bgClass = 'bg-danger';
+            textClass = 'text-white';
+            break;
+    }
+    
+    const languageInfo = language && language !== 'en' ? 
+        `<small class="text-muted d-block"><i class="fas fa-language me-1"></i>Language: ${getLanguageName(language)}</small>` : '';
+    
+    messageDiv.innerHTML = `
+        <div class="card ${type === 'user' ? 'ms-5' : 'me-5'}" style="max-width: 80%;">
+            <div class="card-body">
+                <div class="d-flex align-items-start">
+                    <div class="rounded-circle ${bgClass} ${textClass} p-2 me-3 flex-shrink-0">
+                        <i class="${icon}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        ${languageInfo}
+                        <div class="message-content">${escapeHtml(message)}</div>
+                        <small class="text-muted">${new Date().toLocaleTimeString()}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    chatHistory.appendChild(messageDiv);
+    chatHistory.scrollTop = chatHistory.scrollHeight;
+}
+
+function getLanguageName(code) {
+    const names = {
+        'hi': 'Hindi (हिंदी)',
+        'mr': 'Marathi (मराठी)',
+        'te': 'Telugu (తెలుగు)',
+        'en': 'English'
+    };
+    return names[code] || 'Unknown';
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML.replace(/\n/g, '<br>');
+}
+
+// Focus on input when page loads
+questionInput.focus();
+</script>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-books me-3"></i>Document Library</h1>
+            <a href="{{ url_for('documents_web.web_upload') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Upload New PDF
+            </a>
+        </div>
+
+        {% if documents %}
+            <div class="row">
+                {% for document in documents %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-file-pdf me-2 text-danger"></i>
+                                    {{ document.filename }}
+                                </h5>
+                                
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        Uploaded: {{ document.upload_date.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </p>
+                                
+                                {% if document.language %}
+                                    <span class="badge bg-info mb-2">
+                                        <i class="fas fa-language me-1"></i>
+                                        {% if document.language == 'hi' %}Hindi (हिंदी)
+                                        {% elif document.language == 'mr' %}Marathi (मराठी)
+                                        {% elif document.language == 'te' %}Telugu (తెలుగు)
+                                        {% else %}English
+                                        {% endif %}
+                                    </span>
+                                {% endif %}
+                                
+                                {% if document.summary %}
+                                    <p class="card-text">
+                                        <small>{{ document.summary[:150] }}{% if document.summary|length > 150 %}...{% endif %}</small>
+                                    </p>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="card-footer">
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('documents_web.web_qa', doc_id=document.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-question-circle me-1"></i>Ask Questions
+                                    </a>
+                                    
+                                    <form method="POST" action="{{ url_for('documents_api.delete_document', doc_id=document.id) }}" class="d-inline" 
+                                          onsubmit="return confirm('Are you sure you want to delete this document?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-file-pdf display-1 text-muted"></i>
+                </div>
+                <h3 class="text-muted">No documents uploaded yet</h3>
+                <p class="text-muted mb-4">Upload your first PDF document to get started with multilingual Q&A</p>
+                <a href="{{ url_for('documents_web.web_upload') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-upload me-2"></i>Upload Your First PDF
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">System Features</h2>
+        <div class="row">
+            <div class="col-md-3 text-center mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-language display-4 text-primary mb-3"></i>
+                        <h5>Multilingual Support</h5>
+                        <p class="card-text">Supports Marathi, Telugu, Hindi, and English</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-search display-4 text-success mb-3"></i>
+                        <h5>Smart Search</h5>
+                        <p class="card-text">Local vector-based similarity search with intelligent retrieval</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-brain display-4 text-warning mb-3"></i>
+                        <h5>AI-Powered Q&A</h5>
+                        <p class="card-text">Advanced local AI models for accurate question answering</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 text-center mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-file-alt display-4 text-info mb-3"></i>
+                        <h5>Auto Summarization</h5>
+                        <p class="card-text">Automatic document summarization for quick insights</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

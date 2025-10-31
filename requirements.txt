@@ -1,0 +1,33 @@
+# Core Flask web framework
+Flask
+Flask-SQLAlchemy
+
+# PDF processing
+PyPDF2
+
+# DOCX processing (new)
+python-docx
+
+# Database
+SQLAlchemy
+
+# Vector database and embeddings
+chromadb
+
+# HTTP client for Ollama communication
+requests
+
+# File handling and utilities
+Werkzeug
+
+# Email validation (if needed for user features)
+email-validator
+
+# Production deployment (optional)
+gunicorn
+
+# Database driver for PostgreSQL (optional)
+psycopg2-binary
+
+# Environment variables
+python-dotenv

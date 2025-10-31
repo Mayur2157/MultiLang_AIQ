@@ -1,0 +1,1 @@
+"""Routes package for BharatQA application."""

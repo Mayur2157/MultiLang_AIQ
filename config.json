@@ -1,0 +1,13 @@
+{
+  "app_name": "LocalAI PDF Assistant",
+  "local_ai_enabled": true,
+  "advanced_ai_enabled": true,
+  "max_file_size_mb": 16,
+  "supported_languages": [
+    "en",
+    "hi",
+    "mr",
+    "te"
+  ],
+  "database_url": "sqlite:///local_pdf_qa.db"
+}
